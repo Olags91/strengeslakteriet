@@ -5,18 +5,54 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Strengeslakteriet – Musikk, lyd og undervisning</title>
   <meta name="description" content="Musikalske tjenester, undervisning, studio, arrangering, lydteknikk og utleie av lydutstyr.">
+  <script>
+    try { document.documentElement.dataset.theme = localStorage.getItem('tema') || 'dark'; } catch (e) { document.documentElement.dataset.theme = 'dark'; }
+  </script>
   <style>
     :root {
-      --bg: #f6f3ee;
-      --surface: #ffffff;
-      --ink: #1f2a30;
-      --muted: #5d6a70;
-      --brand: #1f4d4a;
-      --brand-dark: #153634;
-      --accent: #d98c3a;
-      --line: #e2dcd2;
+      /* Fargene er hentet fra portrettbildet, fordelt 60-30-10:
+         60 % mørk marineblå (bildets bakgrunn), 30 % dyp kobber (skjegget), 10 % blått scenelys */
+      --bg: #0e1121;
+      --bg-alt: #151a31;
+      --surface: #2b1b15;
+      --ink: #f1e8dc;
+      --muted: #aab0c2;
+      --brand: #e3a878;
+      --brand-dark: #1d1411;
+      --copper: #3a2116;
+      --accent: #3aa7d6;
+      --accent-hero: #3aa7d6;
+      --on-accent: #08101c;
+      --line: #2a3050;
+      --line-warm: #4a2c1e;
+      --header-bg: rgba(14, 17, 33, 0.94);
+      --hero-from: #0e1121;
+      --hero-to: #3a2116;
       --radius: 14px;
-      --shadow: 0 2px 10px rgba(31, 42, 48, 0.08);
+      --shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+      --shadow-hover: 0 8px 22px rgba(0, 0, 0, 0.45);
+      color-scheme: dark;
+    }
+    /* Lys modus: 60 % varm lys (hud og hår), 30 % dyp marineblå, 10 % kobber (skjegget) */
+    :root[data-theme="light"] {
+      --bg: #f3ece2;
+      --bg-alt: #fbf7f1;
+      --surface: #ffffff;
+      --ink: #14182b;
+      --muted: #55596b;
+      --brand: #1b2340;
+      --brand-dark: #0e1121;
+      --accent: #b5652b;
+      --accent-hero: #e08a4a;
+      --on-accent: #ffffff;
+      --line: #ddd2c3;
+      --line-warm: #e6d9c8;
+      --header-bg: rgba(243, 236, 226, 0.94);
+      --hero-from: #0e1121;
+      --hero-to: #1d2a55;
+      --shadow: 0 2px 10px rgba(20, 24, 43, 0.1);
+      --shadow-hover: 0 8px 22px rgba(20, 24, 43, 0.18);
+      color-scheme: light;
     }
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; scroll-padding-top: 72px; }
@@ -36,7 +72,7 @@
     /* Meny */
     header.site {
       position: sticky; top: 0; z-index: 50;
-      background: rgba(246, 243, 238, 0.94);
+      background: var(--header-bg);
       backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--line);
     }
@@ -46,20 +82,23 @@
     nav ul { display: flex; gap: 1.6rem; list-style: none; margin: 0; padding: 0; }
     nav a { text-decoration: none; color: var(--ink); font-weight: 500; padding: 0.3rem 0; border-bottom: 2px solid transparent; }
     nav a:hover, nav a:focus-visible { border-bottom-color: var(--accent); }
+    .nav-actions { display: flex; align-items: center; gap: 0.6rem; }
+    .theme-toggle { background: none; border: 1px solid var(--line); border-radius: 8px; padding: 0.4rem 0.7rem; font: inherit; font-size: 0.9rem; cursor: pointer; color: var(--ink); }
+    .theme-toggle:hover { border-color: var(--accent); }
     .menu-toggle { display: none; background: none; border: 1px solid var(--line); border-radius: 8px; padding: 0.4rem 0.7rem; font-size: 1rem; cursor: pointer; color: var(--ink); }
 
     /* Hero */
     .hero {
-      background: linear-gradient(135deg, var(--brand-dark), var(--brand));
+      background: linear-gradient(135deg, var(--hero-from), var(--hero-to));
       color: #fff;
       padding: 6rem 0 5.5rem;
     }
-    .kicker { text-transform: uppercase; letter-spacing: 0.14em; font-size: 0.85rem; font-weight: 600; color: var(--accent) !important; margin: 0 0 1rem; }
+    .kicker { text-transform: uppercase; letter-spacing: 0.14em; font-size: 0.85rem; font-weight: 600; color: var(--accent-hero) !important; margin: 0 0 1rem; }
     .hero h1 { font-size: clamp(2.2rem, 5.5vw, 3.8rem); max-width: 16ch; }
     .hero p { font-size: 1.15rem; max-width: 52ch; color: #e3ece9; }
     .btn {
       display: inline-block; padding: 0.8rem 1.5rem; border-radius: 999px;
-      background: var(--accent); color: #1f1405; font-weight: 600; text-decoration: none;
+      background: var(--accent); color: var(--on-accent); font-weight: 600; text-decoration: none;
       border: 2px solid var(--accent); transition: transform 0.15s ease;
     }
     .btn:hover { transform: translateY(-2px); }
@@ -75,19 +114,19 @@
     img.portrait { width: 100%; height: auto; object-fit: cover; object-position: center; padding: 0; display: block; }
 
     /* Tjenester */
-    #tjenester { background: #fff; }
+    #tjenester { background: var(--bg-alt); }
     .section-intro { color: var(--muted); max-width: 60ch; margin-bottom: 2.2rem; }
     .grid {
       display: grid; gap: 1.2rem;
       grid-template-columns: repeat(4, 1fr);
     }
     .card {
-      background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius);
+      background: var(--surface); border: 1px solid var(--line-warm); border-radius: var(--radius);
       padding: 1.4rem 1.3rem 1.5rem; box-shadow: var(--shadow);
       transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
       display: flex; flex-direction: column;
     }
-    .card:hover { transform: translateY(-4px); border-color: var(--accent); box-shadow: 0 8px 22px rgba(31,42,48,0.12); }
+    .card:hover { transform: translateY(-4px); border-color: var(--accent); box-shadow: var(--shadow-hover); }
     .card .num { font-size: 0.85rem; font-weight: 700; color: var(--accent); letter-spacing: 0.1em; margin-bottom: 0.6rem; }
     .card h3 { font-size: 1.12rem; color: var(--brand); }
     .card ul { margin: 0.4rem 0 0; padding-left: 1.1rem; color: var(--muted); font-size: 0.96rem; }
@@ -107,7 +146,7 @@
     .note { margin-top: 1.5rem; color: var(--muted); font-size: 0.95rem; }
 
     /* Verdigrunnlag */
-    #verdier { background: #fff; }
+    #verdier { background: var(--bg-alt); }
     .values { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.5rem; }
     .value { border-left: 4px solid var(--accent); padding-left: 1rem; }
     .value h3 { font-size: 1.1rem; color: var(--brand); margin-bottom: 0.3em; }
@@ -121,13 +160,13 @@
     form { display: grid; gap: 0.9rem; }
     label { font-weight: 500; font-size: 0.95rem; display: grid; gap: 0.3rem; }
     input, select, textarea {
-      font: inherit; padding: 0.7rem 0.8rem; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink);
+      font: inherit; padding: 0.7rem 0.8rem; border: 1px solid var(--line); border-radius: 10px; background: var(--bg-alt); color: var(--ink);
     }
     input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
     textarea { min-height: 130px; resize: vertical; }
     form button { justify-self: start; cursor: pointer; font: inherit; font-weight: 600; }
 
-    footer { background: var(--brand-dark); color: #cfdcd8; padding: 2rem 0; font-size: 0.92rem; }
+    footer { background: var(--brand-dark); color: #d9c7b8; padding: 2rem 0; font-size: 0.92rem; }
     footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; }
 
     /* Responsivt */
@@ -162,7 +201,6 @@
   <header class="site">
     <div class="wrap nav">
       <a href="#top" class="logo">Strengeslakteriet<span>.</span></a>
-      <button class="menu-toggle" aria-expanded="false" aria-controls="menu" aria-label="Åpne meny">Meny</button>
       <nav aria-label="Hovedmeny">
         <ul id="menu">
           <li><a href="#om-meg">Om meg</a></li>
@@ -172,6 +210,10 @@
           <li><a href="#kontakt">Kontakt</a></li>
         </ul>
       </nav>
+      <div class="nav-actions">
+        <button class="theme-toggle" type="button"></button>
+        <button class="menu-toggle" aria-expanded="false" aria-controls="menu" aria-label="Åpne meny">Meny</button>
+      </div>
     </div>
   </header>
 
@@ -388,13 +430,27 @@
 
   <footer>
     <div class="wrap">
-      <span>© <span id="year"></span> Strengeslakteriet &middot; Ola [Etternavn]</span>
-      <span>[Organisasjonsnummer, hvis aktuelt]</span>
+      <span>© <span id="year"></span> Strengeslakteriet &middot; Ola Gudbrandsson Støkket</span>
+      <span>Støkkets Strengeslakteri, Org. nr 815 570 162</span>
     </div>
   </footer>
 
   <script>
     document.getElementById('year').textContent = new Date().getFullYear();
+
+    var themeToggle = document.querySelector('.theme-toggle');
+    function showTheme() {
+      var light = document.documentElement.dataset.theme === 'light';
+      themeToggle.textContent = light ? '☾ Mørk' : '☀ Lys';
+      themeToggle.setAttribute('aria-label', light ? 'Bytt til mørk modus' : 'Bytt til lys modus');
+    }
+    themeToggle.addEventListener('click', function () {
+      var next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+      document.documentElement.dataset.theme = next;
+      try { localStorage.setItem('tema', next); } catch (e) {}
+      showTheme();
+    });
+    showTheme();
 
     var toggle = document.querySelector('.menu-toggle');
     var menu = document.getElementById('menu');
